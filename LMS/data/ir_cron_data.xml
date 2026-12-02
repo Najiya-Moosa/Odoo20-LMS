@@ -5,7 +5,7 @@
             <field name="name">send invoice</field>
             <field name="model_id" ref="model_lms_enrollment"/>
             <field name="state">code</field>
-            <field name="code">model._cron_generate_due_invoices()</field>
+            <field name="code">LMS._cron_generate_due_invoices()</field>
             <field name="user_id" ref="base.user_root"/>
             <field name='interval_number'>1</field>
             <field name='interval_type'>days</field>

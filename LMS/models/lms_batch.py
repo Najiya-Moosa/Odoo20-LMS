@@ -22,7 +22,7 @@ class LMSBatch(models.Model):
     to_invoice = fields.Integer(compute='_compute_to_invoice',)
     start_date = fields.Date(default=fields.Date.today(),string='Start Date')
     end_date = fields.Date(string='End Date')
-    active = fields.Boolean(default=True,string='Active')
+    active = fields.Boolean(default=True,string='Active' ,)
     course_id = fields.Many2one('product.product',
                                 required=True,string='Course')
     enrollment_ids = fields.Many2many('lms.enrollment',
@@ -135,3 +135,10 @@ class LMSBatch(models.Model):
             'domain': [
                 ('enrollment_id', 'in', self.enrollment_ids.ids)]
         }
+    def action_archive(self):
+        print("this is action_archive")
+        if not self.env.user.has_group(
+            "LMS.group_lms_manager"
+        ):
+            raise ValidationError('only managers can archive batches.')
+        return super().action_archive()
