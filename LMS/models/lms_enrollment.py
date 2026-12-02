@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """LMS Enrollment"""
 import re
+from datetime import timedelta
+from multiprocessing import managers
+
 from dateutil.relativedelta import relativedelta
 from odoo.exceptions import ValidationError
 
 from odoo import api, fields, models
 from odoo.orm.commands import Command
+from platformdirs import user_applications_dir
 from reportlab.pdfbase.pdfdoc import count
 
 
@@ -34,7 +38,7 @@ class LmsEnrollment(models.Model):
         ('done', 'Done'),
         ('cancelled', 'Cancelled'),
 
-    ], default='draft', tracking=True)
+    ], default='draft', tracking=True )
     student_id = fields.Many2one('res.partner', string='Student', required=True,store=True,)
     invoice_id = fields.Many2one('account.move', string='Invoice',readonly=True)
     date_of_birth = fields.Date(string='Date of Birth', readonly=True)
@@ -59,7 +63,22 @@ class LmsEnrollment(models.Model):
 
     def button_confirm(self):
         """method to confirm the enrollment"""
-        self.state = 'confirmed'
+        for record in self:
+            record.state = 'confirmed'
+
+            manager_group = self.env.ref('LMS.group_lms_manager',raise_if_not_found=False)
+            managers = manager_group.user_ids
+            print(managers)
+
+            for manager in managers:
+                record.activity_schedule(
+                    'mail.mail_activity_data_call',
+                    date_deadline=fields.Date.today() + timedelta(days=2),
+                    summary = 'follow up - call on enrollment confirmation',
+                    note =f'Call {record.student_id.name} to confirm onboarding details for {record.course_id.name}.',
+                    user_id= manager.id,
+               )
+
 
     def button_cancel(self):
         """method to cancel enrollment"""
@@ -70,6 +89,10 @@ class LmsEnrollment(models.Model):
         self.state = 'done'
         template = self.env.ref('LMS.email_template_name')
         template.send_mail(self.id, force_send=True)
+
+    def reset_to_draft(self):
+        self.state = 'draft'
+
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -124,8 +147,8 @@ class LmsEnrollment(models.Model):
             student = self.env['res.partner'].search(
                 [('reference_id', '=', self.reference_id)])
             # if student:
-            self.write({'student_id': student})
-            self.write({'date_of_birth': student.date_of_birth})
+            self.write({'student_id': student,
+                        'date_of_birth': student.date_of_birth})
         #     else:
         #         self.student_id = False
         #         self.date_of_birth = False
@@ -178,3 +201,4 @@ class LmsEnrollment(models.Model):
             })
             enrollment.invoice_id = invoice.id
             invoice.action_post()
+

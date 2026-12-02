@@ -26,10 +26,11 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                        <button name="button_confirm" class="btn btn-primary" invisible="state=='confirmed' or state=='cancelled' or state=='done'" type="object" string="Confirm"/>
-                        <button name="button_done"  invisible="state=='draft' or state=='cancelled' or state=='done'" class="btn btn-primary" type="object" string="Done"/>
-                        <button name="button_cancel"  invisible="state=='cancelled'" type="object" string="cancel"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft, confirmed, done" options="{'clickable': '1'}"/>
+                        <button name="button_confirm" class="btn btn-primary" invisible="state=='confirmed' or state=='cancelled' or state=='done'" type="object" string="Confirm" />
+                        <button name="button_done"  invisible="state=='draft' or state=='cancelled' or state=='done'" class="btn btn-primary" type="object" string="Done" groups="LMS.group_lms_manager"/>
+                        <button name="button_cancel"  invisible="state=='cancelled' or state=='done'" type="object" string="cancel"/>
+                        <button name="reset_to_draft"  invisible="state=='draft' or state=='cancelled' or state=='done'" type="object" string="reset to draft"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft, confirmed, done" />
                 </header>
                 <sheet>
                     <widget name="web_ribbon" title="enrolled" bg_color="text-bg-success" invisible="state=='confirmed' or state=='draft' or state=='cancelled'"/>
